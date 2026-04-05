@@ -1,0 +1,234 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load currency_filters %}
+
+{% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'book_list' %}">Sách</a></li>
+            <li class="breadcrumb-item active">{{ book.title }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row g-5">
+        <!-- Book Image -->
+        <div class="col-md-5">
+            <div class="card border-0 shadow">
+                <img src="{{ book.image.url }}" class="card-img-top" alt="{{ book.title }}">
+            </div>
+        </div>
+        
+        <!-- Book Info -->
+        <div class="col-md-7">
+            <span class="badge bg-secondary mb-3">{{ book.category.name }}</span>
+            
+            <h1 class="fw-bold mb-2">{{ book.title }}</h1>
+            <p class="text-muted mb-3">
+                <i class="bi bi-person me-1"></i>{{ book.author }}
+            </p>
+            
+            <!-- Rating trung bình -->
+            {% if book.reviews.count > 0 %}
+            <div class="mb-3">
+                <span class="text-warning">
+                    {% for i in "12345" %}
+                        <i class="bi bi-star-fill"></i>
+                    {% endfor %}
+                </span>
+                <span class="text-muted ms-2">({{ book.reviews.count }} đánh giá)</span>
+            </div>
+            {% endif %}
+            
+            <div class="mb-4">
+                <span class="display-6 fw-bold text-danger">
+                    {{ book.price|vnd_format }}
+                </span>
+            </div>
+            
+            <div class="mb-4">
+                <h5>Mô tả</h5>
+                <p class="text-muted">{{ book.description }}</p>
+            </div>
+            
+            <!-- Buttons -->
+            {% if user.is_authenticated %}
+                <div class="d-flex gap-2 flex-wrap">
+                    <form action="{% url 'add_to_cart' book.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning btn-lg">
+                            <i class="bi bi-cart-plus me-2"></i>Thêm vào giỏ
+                        </button>
+                    </form>
+                    
+                    <!-- Wishlist button -->
+                    <a href="{% url 'add_to_wishlist' book.id %}" class="btn btn-outline-danger btn-lg">
+                        <i class="bi bi-heart me-2"></i>Yêu thích
+                    </a>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    <strong>Vui lòng đăng nhập để mua hàng</strong>
+                    <div class="mt-2">
+                        <a href="{% url 'login' %}?next={{ request.path }}" class="btn btn-dark btn-sm">
+                            Đăng nhập
+                        </a>
+                        <a href="{% url 'register' %}" class="btn btn-outline-dark btn-sm">
+                            Đăng ký
+                        </a>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Đánh giá section -->
+    <section class="mt-5 pt-5 border-top">
+        <h3 class="fw-bold mb-4">
+            <i class="bi bi-star me-2 text-warning"></i>
+            Đánh giá ({{ book.reviews.count }})
+        </h3>
+        
+        <!-- Form đánh giá -->
+        {% if user.is_authenticated %}
+            {% if not user_reviewed %}
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Viết đánh giá của bạn</h5>
+                    <form action="{% url 'add_review' book.id %}" method="post">
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Đánh giá sao</label>
+                            <div class="rating-input">
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           id="rating5" value="5" required>
+                                    <label class="form-check-label" for="rating5">
+                                        5 <i class="bi bi-star-fill text-warning"></i>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           id="rating4" value="4">
+                                    <label class="form-check-label" for="rating4">
+                                        4 <i class="bi bi-star-fill text-warning"></i>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           id="rating3" value="3">
+                                    <label class="form-check-label" for="rating3">
+                                        3 <i class="bi bi-star-fill text-warning"></i>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           id="rating2" value="2">
+                                    <label class="form-check-label" for="rating2">
+                                        2 <i class="bi bi-star-fill text-warning"></i>
+                                    </label>
+                                </div>
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input" type="radio" name="rating" 
+                                           id="rating1" value="1">
+                                    <label class="form-check-label" for="rating1">
+                                        1 <i class="bi bi-star-fill text-warning"></i>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Bình luận</label>
+                            <textarea name="comment" class="form-control" rows="3" 
+                                      placeholder="Viết bình luận của bạn..." required></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-send me-2"></i>Gửi đánh giá
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-light mb-4">
+                <a href="{% url 'login' %}?next={{ request.path }}">Đăng nhập</a> để viết đánh giá
+            </div>
+        {% endif %}
+        
+        <!-- Danh sách đánh giá -->
+        {% if book.reviews.all %}
+        <div class="reviews-list">
+            {% for review in book.reviews.all %}
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <strong>{{ review.user.get_full_name|default:review.user.username }}</strong>
+                            <div class="text-warning small">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= review.rating %}
+                                        <i class="bi bi-star-fill"></i>
+                                    {% else %}
+                                        <i class="bi bi-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="text-end">
+                            <small class="text-muted">{{ review.created_at|date:"d/m/Y" }}</small>
+                            {% if review.user == user %}
+                            <a href="{% url 'delete_review' review.id %}" class="btn btn-link btn-sm text-danger p-0 ms-2">
+                                <i class="bi bi-trash"></i>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <p class="mt-2 mb-0">{{ review.comment }}</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">Chưa có đánh giá nào. Hãy là người đầu tiên đánh giá!</p>
+        {% endif %}
+    </section>
+    
+    <!-- Sách liên quan -->
+    {% if related_books %}
+    <section class="mt-5 pt-5 border-top">
+        <h3 class="fw-bold mb-4">
+            <i class="bi bi-book me-2"></i>Sách Liên Quan
+        </h3>
+        <div class="row g-4">
+            {% for book in related_books %}
+            <div class="col-6 col-md-3">
+                <div class="card book-card h-100 border-0 shadow-sm">
+                    <div class="card-img-wrapper">
+                        <img src="{{ book.image.url }}" class="card-img-top" alt="{{ book.title }}">
+                    </div>
+                    <div class="card-body">
+                        <h6 class="card-title text-truncate">{{ book.title }}</h6>
+                        <p class="card-text small text-muted">{{ book.author }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="fw-bold text-danger">{{ book.price|vnd_format }}</span>
+                            <a href="{% url 'book_detail' book.id %}" class="btn btn-outline-dark btn-sm">
+                                Xem
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}
